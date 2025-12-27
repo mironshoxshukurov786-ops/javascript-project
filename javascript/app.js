@@ -116,9 +116,59 @@ minus.forEach((remove, i) => {
     })
 })
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 let openMenu = document.querySelector('.open')
 let closeMenu = document.querySelector('.close')
 let menu = document.querySelector('.menu')
+
+function calculateTotalPrice() {
+    let total = 0
+    let itemsList = []
+    
+    prices.forEach((price, i) => {
+        let quantity = +num[i].textContent
+        if (quantity > 0) {
+            let priceValue = editNumber(price.textContent)
+            let itemTotal = priceValue * quantity
+            total += itemTotal
+            itemsList.push({
+                name: document.querySelectorAll('h3')[i].textContent,
+                price: priceValue,
+                quantity: quantity,
+                itemTotal: itemTotal
+            })
+        }
+    })
+    
+    return { total, itemsList }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 closeMenu.addEventListener('click', () => {
@@ -127,8 +177,52 @@ closeMenu.addEventListener('click', () => {
 })
 
 openMenu.addEventListener('click', () => {
-    console.log('asddas');
+    let { total, itemsList } = calculateTotalPrice()
+    let menuContent = menu.querySelector('div')
+    
+    if (itemsList.length === 0) {
+        menuContent.innerHTML = `
+            <h2 class="text-2xl font-bold mb-5">Shopping Cart</h2>
+            <p class="my-10 text-center">
+                Hali Xarid <br />
+                Qilmagansiz
+            </p>
+            <button class="absolute text-2xl cursor-pointer right-5 top-4 close">
+                &times;
+            </button>
+        `
+    } else {
+        let itemsHTML = itemsList.map(item => `
+            <div class="flex justify-between py-2 border-b border-gray-300">
+                <div>
+                    <p class="font-semibold">${item.name}</p>
+                    <p class="text-sm text-gray-600">${item.quantity} x ${item.price} sum</p>
+                </div>
+                <p class="font-semibold">${item.itemTotal} sum</p>
+            </div>
+        `).join('')
+        
+        menuContent.innerHTML = `
+            <h2 class="text-2xl font-bold mb-5">Shopping Cart</h2>
+            <div class="max-h-[300px] overflow-y-auto mb-5">
+                ${itemsHTML}
+            </div>
+            <div class="flex justify-between text-xl font-bold border-t-2 border-gray-300 pt-4 mt-4">
+                <span>Total:</span>
+                <span>${total} sum</span>
+            </div>
+            <button class="absolute text-2xl cursor-pointer right-5 top-4 close">
+                &times;
+            </button>
+        `
+    }
 
     menu.classList.remove('top-[-100%]')
     menu.classList.add('top-0')
+
+    // Re-attach close button listener
+    document.querySelector('.close').addEventListener('click', () => {
+        menu.classList.remove('top-0')
+        menu.classList.add('top-[-100%]')
+    })
 })
